@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ابو عزوز للاتصالات</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-2: #19243d;
+      --border: #24324f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --success: #10b981;
+      --danger: #ef4444;
+      --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; box-shadow: 0 0 18px rgba(14, 165, 233, 0.35);
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      width: 40px; height: 40px; border-radius: 10px; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    main { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 20px; font-weight: 700; }
+    .text-primary { color: var(--primary); }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .text-accent { color: var(--accent); }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 14px; }
+    input, select, textarea {
+      width: 100%; background: var(--card); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 11px 12px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary); color: #fff; border: none; border-radius: 10px;
+      padding: 11px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-block { width: 100%; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 10px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .b-working { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+    .b-ready { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .b-delivered { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+    .b-debt-in { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .b-debt-out { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .card-meta {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--card-2); border-radius: 10px; padding: 10px; margin: 10px 0; text-align: center; font-size: 12px;
+    }
+    .card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 14px; }
+    .info-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--muted); }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px;
+    }
+    .nav-item {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 2px; font-size: 11px; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; cursor: pointer;
+    }
+    .nav-item span.ico { font-size: 20px; }
+    .nav-item.active { color: var(--primary); font-weight: 700; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 50; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 18px;
+    }
+    .modal h3 { margin-bottom: 14px; font-size: 17px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pin-screen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 100;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center;
+    }
+    .pin-screen.open { display: flex; }
+    .pin-box { width: 100%; max-width: 300px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">📱</div>
+      <div>
+        <h1>ابو عزوز للاتصالات</h1>
+        <p>إدارة الصيانة والسوفتوير والديون</p>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="openPinSettings()" title="قفل PIN">🔒</button>
+  </header>
+
+  <main>
+    <!-- شاشة الصيانة -->
+    <section id="tab-repairs" class="tab-view active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">أجهزة قيد الصيانة</div>
+          <div class="stat-val text-primary" id="stat-active">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">إجمالي المقبوض</div>
+          <div class="stat-val text-success" id="stat-paid">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">متبقي عند الزبائن</div>
+          <div class="stat-val text-accent" id="stat-rem">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">صافي الديون (لنا)</div>
+          <div class="stat-val" id="stat-net-debt">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="search-repairs" placeholder="ابحث بالاسم، الهاتف، أو نوع الجهاز..." oninput="renderRepairs()" />
+        <button class="btn" onclick="openRepairModal()">+ جهاز</button>
+      </div>
+
+      <div id="repairs-list"></div>
+    </section>
+
+    <!-- شاشة الديون -->
+    <section id="tab-debts" class="tab-view">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">ديون لنا</div>
+          <div class="stat-val text-success" id="debt-in-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">ديون علينا</div>
+          <div class="stat-val text-danger" id="debt-out-total">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" id="search-debts" placeholder="ابحث باسم الشخص أو الملاحظة..." oninput="renderDebts()" />
+        <button class="btn" onclick="openDebtModal()">+ دين</button>
+      </div>
+
+      <div id="debts-list"></div>
+    </section>
+
+    <!-- شاشة النسخ الاحتياطي -->
+    <section id="tab-backup" class="tab-view">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">النسخ الاحتياطي (JSON)</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+          احفظ نسخة من جميع بيانات الصيانة والديون على جهازك، أو استعدها في أي وقت بدون إنترنت.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-block" onclick="exportBackup()">💾 تحميل نسخة احتياطية (تصدير)</button>
+          <label class="btn btn-outline btn-block" style="cursor:pointer;">
+            📂 استعادة نسخة احتياطية (استيراد)
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;">الأمان وقفل التطبيق</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+          يمكنك تعيين رمز PIN لحماية بيانات المحل عند فتح التطبيق.
+        </p>
+        <button class="btn btn-outline btn-block" onclick="openPinSettings()">🔒 إعداد / إلغاء رمز PIN</button>
+      </div>
+    </section>
+
+    <!-- شاشة حول المحل -->
+    <section id="tab-about" class="tab-view">
+      <div class="card">
+        <h3 style="color:var(--primary);margin-bottom:6px;">ابو عزوز للاتصالات</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">متجر إصلاح هواتف الجوّال (صيانة وسوفتوير)</p>
+        <div class="info-row">
+          <span class="info-label">العنوان</span>
+          <strong>حيمر لابدة، سوريا</strong>
+        </div>
+        <div class="info-row">
+          <span class="info-label">الرمز المضاف (Plus Code)</span>
+          <strong>9XWJ+VJ</strong>
+        </div>
+        <div class="info-row">
+          <span class="info-label">الإحداثيات</span>
+          <strong dir="ltr">36.397178, 37.981562</strong>
+        </div>
+        <div class="info-row">
+          <span class="info-label">قاعدة البيانات</span>
+          <strong>IndexedDB (أوفلاين 100%)</strong>
+        </div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-block" onclick="openMap()">🗺️ فتح الموقع على الخرائط</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('repairs', this)"><span class="ico">🛠️</span><span>الصيانة</span></button>
+    <button class="nav-item" onclick="switchTab('debts', this)"><span class="ico">📒</span><span>الديون</span></button>
+    <button class="nav-item" onclick="switchTab('backup', this)"><span class="ico">💾</span><span>النسخ</span></button>
+    <button class="nav-item" onclick="switchTab('about', this)"><span class="ico">📍</span><span>حول المحل</span></button>
+  </nav>
+
+  <!-- نافذة إضافة/تعديل جهاز -->
+  <div class="modal-backdrop" id="repair-modal">
+    <div class="modal">
+      <h3 id="repair-modal-title">إضافة جهاز صيانة</h3>
+      <form onsubmit="saveRepair(event)">
+        <input type="hidden" id="r-id" />
+        <div class="form-group">
+          <label>اسم الزبون</label>
+          <input type="text" id="r-customer" required />
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف (لواتساب)</label>
+          <input type="tel" id="r-phone" placeholder="مثال: 9639xxxxxxxx" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>نوع الجهاز</label>
+            <input type="text" id="r-device" required placeholder="iPhone / Samsung..." />
+          </div>
+          <div class="form-group">
+            <label>نوع الخدمة</label>
+            <select id="r-type">
+              <option value="هاردوير">هاردوير</option>
+              <option value="سوفتوير">سوفتوير</option>
+              <option value="تبديل شاشة">تبديل شاشة</option>
+              <option value="شحن / بطارية">شحن / بطارية</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>وصف العطل</label>
+          <input type="text" id="r-issue" placeholder="مثال: تغيير قاعدة شحن" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>التكلفة الكلية</label>
+            <input type="number" step="any" id="r-total" value="0" required />
+          </div>
+          <div class="form-group">
+            <label>المدفوع</label>
+            <input type="number" step="any" id="r-paid" value="0" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>الحالة</label>
+          <select id="r-status">
+            <option value="قيد الانتظار">قيد الانتظار</option>
+            <option value="قيد الصيانة">قيد الصيانة</option>
+            <option value="جاهز للتسليم">جاهز للتسليم</option>
+            <option value="تم التسليم">تم التسليم</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button type="submit" class="btn btn-block">حفظ</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('repair-modal')">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة دين -->
+  <div class="modal-backdrop" id="debt-modal">
+    <div class="modal">
+      <h3>إضافة سجل دين</h3>
+      <form onsubmit="saveDebt(event)">
+        <div class="form-group">
+          <label>الاسم</label>
+          <input type="text" id="d-name" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>نوع الدين</label>
+            <select id="d-type">
+              <option value="in">لنا (يطلب المحل)</option>
+              <option value="out">علينا (مطلوب من المحل)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>المبلغ</label>
+            <input type="number" step="any" id="d-amount" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>ملاحظة</label>
+          <input type="text" id="d-note" placeholder="سبب الدين أو التفاصيل" />
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button type="submit" class="btn btn-block">حفظ</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('debt-modal')">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- شاشة قفل PIN -->
+  <div class="pin-screen" id="pin-screen">
+    <div class="pin-box">
+      <div class="brand-icon" style="margin:0 auto 16px;width:58px;height:58px;font-size:28px;">🔒</div>
+      <h2 style="margin-bottom:6px;">ابو عزوز للاتصالات</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">أدخل رمز PIN لفتح التطبيق</p>
+      <input type="password" inputmode="numeric" id="pin-input" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px;margin-bottom:12px;" />
+      <button class="btn btn-block" onclick="verifyPin()">دخول</button>
+      <p id="pin-error" style="color:var(--danger);font-size:13px;margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = 'AbuAzouzDB';
+    const DB_VER = 1;
+    let db;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = e => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('repairs')) {
+            d.createObjectStore('repairs', { keyPath: 'id', autoIncrement: true });
+          }
+          if (!d.objectStoreNames.contains('debts')) {
+            d.createObjectStore('debts', { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = e => { db = e.target.result; resolve(db); };
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    function getAll(store) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readonly');
+        const req = tx.objectStore(store).getAll();
+        req.onsuccess = () => resolve((req.result || []).reverse());
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function putItem(store, item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        const req = tx.objectStore(store).put(item);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function deleteItem(store, id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        const req = tx.objectStore(store).delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function fmt(n) {
+      const num = Number(n) || 0;
+      return num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function switchTab(id, el) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function statusBadge(s) {
+      if (s === 'قيد الانتظار') return 'b-pending';
+      if (s === 'قيد الصيانة') return 'b-working';
+      if (s === 'جاهز للتسليم') return 'b-ready';
+      return 'b-delivered';
+    }
+
+    function openRepairModal(item = null) {
+      document.getElementById('repair-modal-title').textContent = item ? 'تعديل بيانات الجهاز' : 'إضافة جهاز صيانة';
+      document.getElementById('r-id').value = item ? item.id : '';
+      document.getElementById('r-customer').value = item ? item.customer : '';
+      document.getElementById('r-phone').value = item ? item.phone : '';
+      document.getElementById('r-device').value = item ? item.device : '';
+      document.getElementById('r-type').value = item ? item.type : 'هاردوير';
+      document.getElementById('r-issue').value = item ? item.issue : '';
+      document.getElementById('r-total').value = item ? item.total : 0;
+      document.getElementById('r-paid').value = item ? item.paid : 0;
+      document.getElementById('r-status').value = item ? item.status : 'قيد الانتظار';
+      document.getElementById('repair-modal').classList.add('open');
+    }
+
+    async function saveRepair(e) {
+      e.preventDefault();
+      const id = document.getElementById('r-id').value;
+      const item = {
+        customer: document.getElementById('r-customer').value.trim(),
+        phone: document.getElementById('r-phone').value.trim(),
+        device: document.getElementById('r-device').value.trim(),
+        type: document.getElementById('r-type').value,
+        issue: document.getElementById('r-issue').value.trim(),
+        total: parseFloat(document.getElementById('r-total').value) || 0,
+        paid: parseFloat(document.getElementById('r-paid').value) || 0,
+        status: document.getElementById('r-status').value,
+        date: new Date().toLocaleDateString('ar-SY')
+      };
+      if (id) item.id = Number(id);
+      await putItem('repairs', item);
+      closeModal('repair-modal');
+      refreshAll();
+    }
+
+    function sendWhatsApp(item) {
+      const rem = Math.max(0, item.total - item.paid);
+      const msg = `مرحباً ${item.customer}\nمن محل ابو عزوز للاتصالات\nجهازك: ${item.device}\nالحالة: ${item.status}\nالتكلفة: ${fmt(item.total)}\nالمدفوع: ${fmt(item.paid)}\nالمتبقي: ${fmt(rem)}`;
+      const phone = (item.phone || '').replace(/\D/g, '');
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    async function renderRepairs() {
+      const q = (document.getElementById('search-repairs').value || '').toLowerCase();
+      const all = await getAll('repairs');
+      const filtered = all.filter(r =>
+        (r.customer || '').toLowerCase().includes(q) ||
+        (r.device || '').toLowerCase().includes(q) ||
+        (r.phone || '').includes(q)
+      );
+      const activeCount = all.filter(r => r.status !== 'تم التسليم').length;
+      const totalPaid = all.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+      const totalRem = all.reduce((s, r) => s + Math.max(0, (Number(r.total) || 0) - (Number(r.paid) || 0)), 0);
+
+      document.getElementById('stat-active').textContent = activeCount;
+      document.getElementById('stat-paid').textContent = fmt(totalPaid);
+      document.getElementById('stat-rem').textContent = fmt(totalRem);
+
+      const list = document.getElementById('repairs-list');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">لا توجد أجهزة مسجلة حالياً. اضغط "+ جهاز" لإضافة أول طلب.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(r => {
+        const rem = Math.max(0, r.total - r.paid);
+        const safeJson = JSON.stringify(r).replace(/'/g, '&apos;');
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">${r.device} — ${r.customer}</h4>
+                <p class="card-sub">${r.type}${r.issue ? ' • ' + r.issue : ''}</p>
+              </div>
+              <span class="badge ${statusBadge(r.status)}">${r.status}</span>
+            </div>
+            <div class="card-meta">
+              <div><div style="color:var(--muted)">الكلي</div><strong>${fmt(r.total)}</strong></div>
+              <div><div style="color:var(--muted)">المدفوع</div><strong class="text-success">${fmt(r.paid)}</strong></div>
+              <div><div style="color:var(--muted)">المتبقي</div><strong class="text-accent">${fmt(rem)}</strong></div>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-sm btn-success" onclick='sendWhatsApp(${safeJson})'>واتساب</button>
+              <button class="btn btn-sm btn-outline" onclick='openRepairModal(${safeJson})'>تعديل</button>
+              <button class="btn btn-sm btn-danger" onclick="delRepair(${r.id})">حذف</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function delRepair(id) {
+      if (confirm('هل أنت متأكد من حذف هذا السجل؟')) {
+        await deleteItem('repairs', id);
+        refreshAll();
+      }
+    }
+
+    function openDebtModal() {
+      document.getElementById('d-name').value = '';
+      document.getElementById('d-amount').value = '';
+      document.getElementById('d-note').value = '';
+      document.getElementById('debt-modal').classList.add('open');
+    }
+
+    async function saveDebt(e) {
+      e.preventDefault();
+      await putItem('debts', {
+        name: document.getElementById('d-name').value.trim(),
+        type: document.getElementById('d-type').value,
+        amount: parseFloat(document.getElementById('d-amount').value) || 0,
+        note: document.getElementById('d-note').value.trim(),
+        date: new Date().toLocaleDateString('ar-SY')
+      });
+      closeModal('debt-modal');
+      refreshAll();
+    }
+
+    async function payDebtPart(item) {
+      const val = prompt(`كم المبلغ المسدد من (${item.name})؟ المتبقي: ${fmt(item.amount)}`);
+      if (!val) return;
+      const num = parseFloat(val);
+      if (isNaN(num) || num <= 0) return;
+      item.amount = Math.max(0, +(item.amount - num).toFixed(2));
+      if (item.amount === 0) await deleteItem('debts', item.id);
+      else await putItem('debts', item);
+      refreshAll();
+    }
+
+    async function renderDebts() {
+      const q = (document.getElementById('search-debts').value || '').toLowerCase();
+      const all = await getAll('debts');
+      const totalIn = all.filter(d => d.type === 'in').reduce((s, d) => s + Number(d.amount || 0), 0);
+      const totalOut = all.filter(d => d.type === 'out').reduce((s, d) => s + Number(d.amount || 0), 0);
+      document.getElementById('debt-in-total').textContent = fmt(totalIn);
+      document.getElementById('debt-out-total').textContent = fmt(totalOut);
+      document.getElementById('stat-net-debt').textContent = fmt(totalIn - totalOut);
+
+      const filtered = all.filter(d => (d.name || '').toLowerCase().includes(q) || (d.note || '').toLowerCase().includes(q));
+      const list = document.getElementById('debts-list');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">لا توجد ديون مسجلة حالياً.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(d => {
+        const safeJson = JSON.stringify(d).replace(/'/g, '&apos;');
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h4 class="card-title">${d.name}</h4>
+                <p class="card-sub">${d.note || 'بدون ملاحظة'} • ${d.date || ''}</p>
+              </div>
+              <span class="badge ${d.type === 'in' ? 'b-debt-in' : 'b-debt-out'}">${d.type === 'in' ? 'لنا' : 'علينا'}: ${fmt(d.amount)}</span>
+            </div>
+            <div class="card-actions" style="margin-top:10px;">
+              <button class="btn btn-sm btn-success" onclick='payDebtPart(${safeJson})'>تسديد دفعة</button>
+              <button class="btn btn-sm btn-danger" onclick="delDebt(${d.id})">حذف</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function delDebt(id) {
+      if (confirm('حذف سجل الدين؟')) {
+        await deleteItem('debts', id);
+        refreshAll();
+      }
+    }
+
+    async function exportBackup() {
+      const data = {
+        app: 'AbuAzouzTelecom',
+        exportedAt: new Date().toISOString(),
+        repairs: await getAll('repairs'),
+        debts: await getAll('debts')
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `abu-azouz-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    async function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.repairs)) {
+          for (const r of data.repairs) await putItem('repairs', r);
+        }
+        if (Array.isArray(data.debts)) {
+          for (const d of data.debts) await putItem('debts', d);
+        }
+        alert('تمت استعادة النسخة الاحتياطية بنجاح!');
+        refreshAll();
+      } catch {
+        alert('تعذرت قراءة الملف. تأكد أنه ملف نسخة احتياطية صحيح.');
+      }
+    }
+
+    function openPinSettings() {
+      const current = localStorage.getItem('aa_pin');
+      const newPin = prompt(current ? 'أدخل رمز PIN الجديد (أو اتركه فارغاً لإلغاء القفل):' : 'أدخل رمز PIN من 4 أرقام لقفل التطبيق:');
+      if (newPin === null) return;
+      if (newPin.trim() === '') {
+        localStorage.removeItem('aa_pin');
+        alert('تم إلغاء القفل.');
+      } else {
+        localStorage.setItem('aa_pin', newPin.trim());
+        alert('تم حفظ رمز القفل بنجاح.');
+      }
+    }
+
+    function verifyPin() {
+      const saved = localStorage.getItem('aa_pin');
+      const entered = document.getElementById('pin-input').value.trim();
+      if (entered === saved) {
+        document.getElementById('pin-screen').classList.remove('open');
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-error').textContent = '';
+      } else {
+        document.getElementById('pin-error').textContent = 'رمز PIN غير صحيح';
+      }
+    }
+
+    function openMap() {
+      window.open('https://www.google.com/maps/search/?api=1&query=36.397178,37.981562', '_blank');
+    }
+
+    async function refreshAll() {
+      await renderRepairs();
+      await renderDebts();
+    }
+
+    (async () => {
+      await openDB();
+      if (localStorage.getItem('aa_pin')) {
+        document.getElementById('pin-screen').classList.add('open');
+      }
+      refreshAll();
+    })();
+  </script>
+</body>
+</html>
